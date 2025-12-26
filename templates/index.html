@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DiaPredict - Diabetes Prediction System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                    <circle cx="20" cy="20" r="18" stroke="#4F46E5" stroke-width="3"/>
+                    <path d="M20 10 L20 30 M10 20 L30 20" stroke="#4F46E5" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+                <h1>DiaPredict</h1>
+            </div>
+            <p class="tagline">AI-Powered Diabetes Risk Assessment</p>
+        </header>
+
+        <div class="main-content">
+            <div class="info-section">
+                <h2>About This Tool</h2>
+                <p>Our machine learning model analyzes your health metrics to assess diabetes risk. This tool uses Logistic Regression trained on comprehensive diabetes datasets to provide accurate predictions.</p>
+                <div class="features">
+                    <div class="feature">
+                        <span class="icon">🎯</span>
+                        <span>High Accuracy</span>
+                    </div>
+                    <div class="feature">
+                        <span class="icon">⚡</span>
+                        <span>Instant Results</span>
+                    </div>
+                    <div class="feature">
+                        <span class="icon">🔒</span>
+                        <span>Secure & Private</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>Enter Health Metrics</h2>
+                <form id="predictionForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="pregnancies">
+                                Pregnancies
+                                <span class="tooltip">?
+                                    <span class="tooltip-text">Number of times pregnant</span>
+                                </span>
+                            </label>
+                            <input type="number" id="pregnancies" name="pregnancies" step="1" min="0" max="20" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="glucose">
+                                Glucose (mg/dL)
+                                <span class="tooltip">?
+                                    <span class="tooltip-text">Plasma glucose concentration</span>
+                                </span>
+                            </label>
+                            <input type="number" id="glucose" name="glucose" step="0.1" min="0" max="300" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="bloodPressure">
+                                Blood Pressure (mm Hg)
+                                <span class="tooltip">?
+                                    <span class="tooltip-text">Diastolic blood pressure</span>
+                                </span>
+                            </label>
+                            <input type="number" id="bloodPressure" name="bloodPressure" step="0.1" min="0" max="200" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="skinThickness">
+                                Skin Thickness (mm)
+                                <span class="tooltip">?
+                                    <span class="tooltip-text">Triceps skin fold thickness</span>
+                                </span>
+                            </label>
+                            <input type="number" id="skinThickness" name="skinThickness" step="0.1" min="0" max="100" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="insulin">
+                                Insulin (µU/mL)
+                                <span class="tooltip">?
+                                    <span class="tooltip-text">2-Hour serum insulin</span>
+                                </span>
+                            </label>
+                            <input type="number" id="insulin" name="insulin" step="0.1" min="0" max="900" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="bmi">
+                                BMI
+                                <span class="tooltip">?
+                                    <span class="tooltip-text">Body mass index (weight in kg/(height in m)²)</span>
+                                </span>
+                            </label>
+                            <input type="number" id="bmi" name="bmi" step="0.1" min="0" max="70" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="diabetesPedigree">
+                                Diabetes Pedigree Function
+                                <span class="tooltip">?
+                                    <span class="tooltip-text">Genetic diabetes likelihood</span>
+                                </span>
+                            </label>
+                            <input type="number" id="diabetesPedigree" name="diabetesPedigree" step="0.001" min="0" max="3" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="age">
+                                Age
+                                <span class="tooltip">?
+                                    <span class="tooltip-text">Age in years</span>
+                                </span>
+                            </label>
+                            <input type="number" id="age" name="age" step="1" min="1" max="120" required>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="submit" class="btn btn-primary">
+                            <span class="btn-text">Predict Risk</span>
+                            <span class="btn-loader" style="display: none;">Processing...</span>
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="fillSampleData()">
+                            Use Sample Data
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="resultSection" class="result-section" style="display: none;">
+            <div class="result-card">
+                <h2>Prediction Result</h2>
+                <div class="result-content">
+                    <div class="prediction-badge" id="predictionBadge">
+                        <span id="predictionText"></span>
+                    </div>
+                    <div class="probability-section">
+                        <div class="probability-label">Risk Probability</div>
+                        <div class="probability-value" id="probabilityValue"></div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                    </div>
+                    <div class="risk-level">
+                        <span class="risk-label">Risk Level:</span>
+                        <span class="risk-value" id="riskLevel"></span>
+                    </div>
+                    <div class="disclaimer">
+                        <strong>⚠️ Important:</strong> This is a predictive tool and not a medical diagnosis. Please consult with a healthcare professional for proper medical advice.
+                    </div>
+                </div>
+                <button class="btn btn-secondary" onclick="resetForm()">New Prediction</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2025 DiaPredict. Powered by Machine Learning. Not a substitute for professional medical advice.</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
